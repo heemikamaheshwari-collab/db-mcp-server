@@ -1,7 +1,7 @@
 PY := .venv/bin/python
 DC := docker compose
 
-.PHONY: api mcp keycloak token oauth-check help setup up down logs psql check test reset migrate seed db-reset db-status grants
+.PHONY: ui ui-install ui-build api mcp keycloak token oauth-check help setup up down logs psql check test reset migrate seed db-reset db-status grants
 
 help:            ## Show commands
 	@grep -E '^[a-z]+:.*##' Makefile | awk -F':.*## ' '{printf "  make %-8s %s\n", $$1, $$2}'
@@ -62,3 +62,12 @@ mcp:             ## Run door 2, the MCP server for Claude, on http://localhost:8
 
 api:             ## Run door 1's REST API on http://localhost:8000 (docs: /docs)
 	$(PY) -m backend.api
+
+ui-install:      ## Install the web UI's packages (needs Node.js)
+	cd frontend && npm install --no-fund --no-audit
+
+ui:              ## Run door 1's web UI on http://localhost:5173 (needs `make api` running)
+	cd frontend && npm run dev
+
+ui-build:        ## Type-check and build the web UI for production
+	cd frontend && npm run build

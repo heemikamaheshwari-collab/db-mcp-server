@@ -42,7 +42,7 @@ COMMIT;                                            -- role and user are gone; no
 - [x] **4. Login:** Keycloak in Compose, realm, groups, 4 demo users, JWT verifier, group → role mapping
 - [x] **5. Door 2, MCP:** Streamable HTTP with OAuth, role per request, user recorded in the audit log
 - [x] **6. Door 1, API:** FastAPI endpoints for tables, query, writes (preview and confirm), audit
-- [ ] **7. Door 1, UI:** React login, table browser, query page, order editing with a preview dialog, admin audit page (needs Node.js)
+- [x] **7. Door 1, UI:** React login, table browser, query page, order editing with a preview dialog, admin audit page (needs Node.js)
 - [ ] **8. Hardening:** HTTPS, rate limits, CI, "same attack through both doors" test matrix
 - [ ] **9. Docs and demo:** README, diagram, demo script, reset script
 
