@@ -26,6 +26,10 @@
       "env": {
         "DB_ROLE": "admin"
       }
+    },
+    "shop-db": {
+      "type": "http",
+      "url": "http://localhost:8001/mcp"
     }
   }
 }

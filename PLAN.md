@@ -40,7 +40,7 @@ COMMIT;                                            -- role and user are gone; no
 - [x] **2. Database RBAC** ⭐: roles, grants, masked views, RLS, audit triggers, `policy.yaml` → SQL grants
 - [x] **3. Shared core:** `DatabaseService(user)`, Postgres adapter with pool and per-transaction role, function allowlist, pending writes stored in the DB
 - [x] **4. Login:** Keycloak in Compose, realm, groups, 4 demo users, JWT verifier, group → role mapping
-- [ ] **5. Door 2, MCP:** Streamable HTTP with OAuth, role per request, user recorded in the audit log
+- [x] **5. Door 2, MCP:** Streamable HTTP with OAuth, role per request, user recorded in the audit log
 - [ ] **6. Door 1, API:** FastAPI endpoints for tables, query, writes (preview and confirm), audit
 - [ ] **7. Door 1, UI:** React login, table browser, query page, order editing with a preview dialog, admin audit page (needs Node.js)
 - [ ] **8. Hardening:** HTTPS, rate limits, CI, "same attack through both doors" test matrix
