@@ -36,7 +36,7 @@ COMMIT;                                            -- role and user are gone; no
 ## Phases
 
 - [x] **0. Setup:** Compose skeleton with Postgres 16, `.env`, Makefile, venv, smoke tests
-- [ ] **1. Postgres and data:** schema migrations, migration runner, seed with regions
+- [x] **1. Postgres and data:** schema migrations, migration runner, seed with regions
 - [ ] **2. Database RBAC** ⭐: roles, grants, masked views, RLS, audit triggers, `policy.yaml` → SQL grants
 - [ ] **3. Shared core:** `DatabaseService(user)`, Postgres adapter with pool and per-transaction role, function allowlist, pending writes stored in the DB
 - [ ] **4. Login:** Keycloak in Compose, realm, groups, 4 demo users, JWT verifier, group → role mapping

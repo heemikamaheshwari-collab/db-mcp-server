@@ -1,7 +1,7 @@
 PY := .venv/bin/python
 DC := docker compose
 
-.PHONY: help setup up down logs psql check test reset
+.PHONY: help setup up down logs psql check test reset migrate seed db-reset db-status
 
 help:            ## Show commands
 	@grep -E '^[a-z]+:.*##' Makefile | awk -F':.*## ' '{printf "  make %-8s %s\n", $$1, $$2}'
@@ -30,3 +30,16 @@ test:            ## Run the test suite
 
 reset:           ## Stop the stack and DELETE all database data
 	$(DC) down -v
+
+migrate:         ## Apply pending database migrations
+	$(PY) scripts/migrate.py
+
+db-status:       ## Show which migrations are applied
+	$(PY) scripts/migrate.py --status
+
+seed:            ## Load the shop data into Postgres (replaces existing data)
+	$(PY) scripts/seed_pg.py
+
+db-reset:        ## DROP all schemas, re-run migrations and reload data
+	$(PY) scripts/migrate.py --reset
+	$(PY) scripts/seed_pg.py

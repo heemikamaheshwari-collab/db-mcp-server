@@ -13,9 +13,10 @@ from dotenv import load_dotenv
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 
-def owner_conninfo() -> str:
+def owner_conninfo(dbname: str | None = None) -> str:
+    """Connection string for the owner account (migrations only). dbname overrides DB_NAME."""
     return psycopg.conninfo.make_conninfo(
-        host=os.environ["DB_HOST"], port=os.environ["DB_PORT"], dbname=os.environ["DB_NAME"],
+        host=os.environ["DB_HOST"], port=os.environ["DB_PORT"], dbname=dbname or os.environ["DB_NAME"],
         user=os.environ["DB_OWNER_USER"], password=os.environ["DB_OWNER_PASSWORD"], connect_timeout=5,
     )
 
