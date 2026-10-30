@@ -44,7 +44,7 @@ COMMIT;                                            -- role and user are gone; no
 - [x] **6. Door 1, API:** FastAPI endpoints for tables, query, writes (preview and confirm), audit
 - [x] **7. Door 1, UI:** React login, table browser, query page, order editing with a preview dialog, admin audit page (needs Node.js)
 - [x] **8. Hardening:** per-user rate limits (429), dev-only password login behind `ALLOW_DEV_PASSWORD_LOGIN`, "same attack through both doors" test matrix, `make ci`. Deferred: HTTPS (everything is on localhost) and GitHub Actions (no GitHub repo yet)
-- [ ] **9. Docs and demo:** README, diagram, demo script, reset script
+- [x] **9. Docs and demo:** README with architecture, `docs/HOW-IT-WORKS.md`, `docs/DEMO.md` (rehearsed against the live system), `make demo-reset`, `make doctor`, `make start/stop`
 
 ## Door-matrix test (must match on both doors)
 

@@ -1,10 +1,10 @@
 PY := .venv/bin/python
 DC := docker compose
 
-.PHONY: ci ui ui-install ui-build api mcp keycloak token oauth-check help setup up down logs psql check test reset migrate seed db-reset db-status grants
+.PHONY: doctor demo-reset start stop status ci ui ui-install ui-build api mcp keycloak token oauth-check help setup up down logs psql check test reset migrate seed db-reset db-status grants
 
 help:            ## Show commands
-	@grep -E '^[a-z]+:.*##' Makefile | awk -F':.*## ' '{printf "  make %-8s %s\n", $$1, $$2}'
+	@grep -E '^[a-z-]+:.*##' Makefile | awk -F':.*## ' '{printf "  make %-12s %s\n", $$1, $$2}'
 
 setup:           ## Create the Python virtualenv and install dependencies
 	python3.12 -m venv .venv
@@ -76,3 +76,18 @@ ci:              ## Every check: policy/grants in sync, all tests, UI type-check
 	$(PY) db/generate_grants.py --check
 	$(PY) -m pytest -q
 	cd frontend && npm run build
+
+start:           ## Start API, MCP server and web UI in the background (logs in .run/)
+	@scripts/services.sh start
+
+stop:            ## Stop what `make start` started
+	@scripts/services.sh stop
+
+status:          ## Show which of API, MCP server and web UI are running
+	@scripts/services.sh status
+
+demo-reset:      ## Clean demo state: rebuild Postgres data, empty audit log, reset v1 data
+	@PATH="$$HOME/.docker/bin:$$PATH" scripts/demo_reset.sh
+
+doctor:          ## Pre-demo health check of every component, with fixes
+	@$(PY) scripts/doctor.py
