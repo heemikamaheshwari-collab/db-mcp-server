@@ -1,7 +1,7 @@
 PY := .venv/bin/python
 DC := docker compose
 
-.PHONY: mcp keycloak token oauth-check help setup up down logs psql check test reset migrate seed db-reset db-status grants
+.PHONY: api mcp keycloak token oauth-check help setup up down logs psql check test reset migrate seed db-reset db-status grants
 
 help:            ## Show commands
 	@grep -E '^[a-z]+:.*##' Makefile | awk -F':.*## ' '{printf "  make %-8s %s\n", $$1, $$2}'
@@ -59,3 +59,6 @@ token:           ## Print an access token for a demo user, DEV ONLY (make token 
 
 mcp:             ## Run door 2, the MCP server for Claude, on http://localhost:8001/mcp
 	$(PY) -m backend.mcp_server
+
+api:             ## Run door 1's REST API on http://localhost:8000 (docs: /docs)
+	$(PY) -m backend.api

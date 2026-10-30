@@ -150,6 +150,33 @@ class DatabaseService:
                 "row_count": len(rows), "truncated": truncated}
 
     @audited
+    def browse_table(self, table: str, limit: int = 25, offset: int = 0,
+                     order_by: str | None = None, descending: bool = False) -> dict:
+        """One page of a table, for the UI's table browser. Names are checked, then the
+        query goes through the same validation and role as run_query."""
+        names = self.visible_tables()
+        if table.lower() not in names:
+            raise ValidationError(f"Unknown table '{table}'. Available: {', '.join(names)}")
+        table = table.lower()
+        with self._read() as conn:
+            columns = catalog.view_columns(conn, table)
+            total = conn.execute(f'SELECT count(*) FROM app."{table}"').fetchone()[0]
+        order_by = order_by or ("id" if "id" in columns else columns[0])
+        if order_by not in columns:
+            raise ValidationError(f"Unknown column '{order_by}' in table '{table}'")
+        limit = max(1, min(int(limit), self.settings.max_rows))
+        offset = max(0, int(offset))
+        sql = (f'SELECT * FROM "{table}" ORDER BY "{order_by}" {"DESC" if descending else "ASC"} '
+               f"LIMIT {limit} OFFSET {offset}")
+        stmt = self._prepare_select(sql)
+        with self._read() as conn:
+            cur = conn.execute(to_sql(stmt))
+            names_out = [d.name for d in cur.description or []]
+            rows = [[_json_safe(v) for v in r] for r in cur.fetchall()]
+        return {"table": table, "columns": names_out, "rows": rows, "row_count": len(rows),
+                "total": total, "limit": limit, "offset": offset, "order_by": order_by, "descending": descending}
+
+    @audited
     def explain_query(self, sql: str) -> dict:
         """PostgreSQL query plan: index scans vs full table scans (Seq Scan)."""
         stmt = self._prepare_select(sql)
