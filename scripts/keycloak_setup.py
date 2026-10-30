@@ -6,6 +6,8 @@
      It is a realm default, so clients Claude registers itself get it too.
   2. Dynamic client registration (how MCP clients such as Claude Code sign up): anonymous
      registration is allowed only with localhost redirect URIs.
+  3. The DEV ONLY password-login client (shop-dev-cli) is enabled only when
+     ALLOW_DEV_PASSWORD_LOGIN=true. Real users always log in through the browser.
 
 Usage:  .venv/bin/python scripts/keycloak_setup.py      (or: make keycloak)
 """
@@ -102,17 +104,28 @@ def configure_registration(kc: httpx.Client) -> None:
     kc.put(f"/components/{trusted['id']}", json=trusted).raise_for_status()
 
 
+def configure_dev_login(kc: httpx.Client) -> bool:
+    enabled = os.environ.get("ALLOW_DEV_PASSWORD_LOGIN", "false").strip().lower() == "true"
+    client = kc.get("/clients", params={"clientId": "shop-dev-cli"}).raise_for_status().json()[0]
+    if client["enabled"] != enabled:
+        client["enabled"] = enabled
+        kc.put(f"/clients/{client['id']}", json=client).raise_for_status()
+    return enabled
+
+
 def main() -> int:
     try:
         kc = admin_client()
         scope_id = ensure_scope(kc)
         attach_scope(kc, scope_id)
         configure_registration(kc)
+        dev_login = configure_dev_login(kc)
     except (httpx.HTTPError, KeyError, StopIteration, IndexError) as e:
         print(f"✗ Keycloak setup failed: {e!r}", file=sys.stderr)
         return 1
     print(f"✓ Keycloak realm '{REALM}' configured: tokens carry groups + aud={AUDIENCE}; "
           "localhost client registration allowed")
+    print(f"  DEV password login (shop-dev-cli): {'ENABLED - dev/test only' if dev_login else 'disabled'}")
     return 0
 
 

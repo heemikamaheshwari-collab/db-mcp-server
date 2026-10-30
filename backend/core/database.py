@@ -23,6 +23,7 @@ from psycopg import sql
 from psycopg_pool import ConnectionPool
 
 from backend.core.identity import User
+from backend.core.ratelimit import RateLimiter
 from backend.core.settings import Settings
 
 
@@ -35,6 +36,7 @@ def _reset(conn: psycopg.Connection) -> None:
 class Database:
     def __init__(self, settings: Settings):
         self.settings = settings
+        self.rate_limiter = RateLimiter(settings.requests_per_minute)   # one per process, all users
         self.pool = ConnectionPool(
             settings.conninfo(),
             min_size=settings.pool_min,

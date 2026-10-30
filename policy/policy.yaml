@@ -55,3 +55,4 @@ limits:
   max_affected_rows: 10
   statement_timeout_ms: 5000
   confirm_token_ttl_sec: 300
+  requests_per_minute: 120     # per user, per door process (0 = no limit)

@@ -4,6 +4,7 @@ In-process tests connect a real MCP client to the server with a fixed user. HTTP
 the server with uvicorn and log in through Keycloak (skipped when Keycloak is down).
 """
 
+import os
 import json
 import socket
 import sys
@@ -127,6 +128,8 @@ def http_server(core):
         httpx2.get("http://localhost:8080/realms/shop/.well-known/openid-configuration", timeout=3).raise_for_status()
     except httpx2.HTTPError:
         pytest.skip("Keycloak not available; run `make keycloak`")
+    if os.environ.get("ALLOW_DEV_PASSWORD_LOGIN", "").lower() != "true":
+        pytest.skip("Password login for tests is disabled (ALLOW_DEV_PASSWORD_LOGIN=false)")
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]

@@ -1,5 +1,6 @@
 """Door 1: the REST API. Users are injected per test; one group of tests uses real Keycloak tokens."""
 
+import os
 import sys
 from pathlib import Path
 
@@ -207,6 +208,8 @@ def real_api(core):
         httpx2.get("http://localhost:8080/realms/shop/.well-known/openid-configuration", timeout=3).raise_for_status()
     except httpx2.HTTPError:
         pytest.skip("Keycloak not available; run `make keycloak`")
+    if os.environ.get("ALLOW_DEV_PASSWORD_LOGIN", "").lower() != "true":
+        pytest.skip("Password login for tests is disabled (ALLOW_DEV_PASSWORD_LOGIN=false)")
     with TestClient(create_app(db=core("viewer").db), raise_server_exceptions=False) as client:
         yield client
 

@@ -23,6 +23,7 @@ class Settings:
     max_affected_rows: int = 10
     statement_timeout_ms: int = 5000
     token_ttl_sec: int = 300
+    requests_per_minute: int = 120
     pool_min: int = 1
     pool_max: int = 10
 
@@ -51,5 +52,6 @@ def load_settings(policy: Policy, **overrides) -> Settings:
         max_affected_rows=int(limits.get("max_affected_rows", 10)),
         statement_timeout_ms=int(limits.get("statement_timeout_ms", 5000)),
         token_ttl_sec=int(limits.get("confirm_token_ttl_sec", 300)),
+        requests_per_minute=int(limits.get("requests_per_minute", 120)),
     )
     return settings.with_(**overrides) if overrides else settings

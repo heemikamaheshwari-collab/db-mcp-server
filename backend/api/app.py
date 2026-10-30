@@ -23,8 +23,8 @@ from pydantic import BaseModel, Field
 
 from backend.auth import AuthenticationError, AuthorizationError, AuthSettings, TokenVerifier
 from backend.core import (AccessDeniedError, AuditLog, Database, DatabaseError, DatabaseService,
-                          QueryTimeoutError, ServiceError, StaleWriteError, User, ValidationError,
-                          load_policy, load_settings)
+                          QueryTimeoutError, RateLimitedError, ServiceError, StaleWriteError, User,
+                          ValidationError, load_policy, load_settings)
 from backend.core.writes import Scalar
 
 log = logging.getLogger("db-api")
@@ -57,6 +57,7 @@ class DeleteBody(BaseModel):
 
 # Core error -> HTTP status. Messages from these are safe to show the user.
 STATUS = [
+    (RateLimitedError, 429),
     (AccessDeniedError, 403),
     (QueryTimeoutError, 408),
     (StaleWriteError, 409),
@@ -138,7 +139,8 @@ def create_app(db: Database | None = None, verifier: TokenVerifier | None = None
     @app.exception_handler(ServiceError)
     async def service_error(_: Request, e: ServiceError):
         status = next((code for cls, code in STATUS if isinstance(e, cls)), 500)
-        return JSONResponse(error_body(e.label, str(e)), status_code=status)
+        headers = {"Retry-After": str(e.retry_after)} if isinstance(e, RateLimitedError) else None
+        return JSONResponse(error_body(e.label, str(e)), status_code=status, headers=headers)
 
     @app.exception_handler(Exception)
     async def unexpected(_: Request, e: Exception):

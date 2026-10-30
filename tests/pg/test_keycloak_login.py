@@ -26,6 +26,8 @@ def verifier():
         httpx.get(f"{SETTINGS.issuer}/.well-known/openid-configuration", timeout=3).raise_for_status()
     except httpx.HTTPError:
         pytest.skip("Keycloak not available; run `make keycloak`")
+    if os.environ.get("ALLOW_DEV_PASSWORD_LOGIN", "").lower() != "true":
+        pytest.skip("Password login for tests is disabled (ALLOW_DEV_PASSWORD_LOGIN=false)")
     return TokenVerifier(SETTINGS, load_policy())
 
 

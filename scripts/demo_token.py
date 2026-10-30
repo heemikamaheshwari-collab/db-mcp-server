@@ -20,6 +20,8 @@ def get_token(username: str, password: str | None = None) -> str:
     r = httpx.post(f"{base}/realms/{realm}/protocol/openid-connect/token", timeout=10, data={
         "grant_type": "password", "client_id": "shop-dev-cli", "username": username,
         "password": password if password is not None else os.environ["DEMO_USER_PASSWORD"]})
+    if r.status_code in (400, 401) and r.json().get("error") in ("unauthorized_client", "invalid_client"):
+        raise RuntimeError("Password login is disabled (ALLOW_DEV_PASSWORD_LOGIN=false); log in through the browser")
     if r.status_code != 200:
         raise RuntimeError(f"Login failed for '{username}': HTTP {r.status_code} {r.json().get('error_description', '')}")
     return r.json()["access_token"]

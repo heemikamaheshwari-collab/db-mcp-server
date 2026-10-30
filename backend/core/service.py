@@ -51,6 +51,7 @@ def audited(fn):
         start = time.perf_counter()
         try:
             try:
+                self.db.rate_limiter.check(self.user.username)
                 result = fn(self, *args, **kwargs)
             except psycopg.Error as e:
                 raise translate(e) from e
