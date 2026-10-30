@@ -5,6 +5,7 @@ The real 'shop' database is never touched. Every test gets a connection whose ch
 are rolled back afterwards. All tests here are skipped if Postgres is not running.
 """
 
+import itertools
 import os
 import sys
 from contextlib import contextmanager
@@ -97,3 +98,64 @@ def as_role(pg_db):
             conn.rollback()
             conn.close()
     return _as
+
+
+# ------------------------------------------------------------------ shared core
+
+TEMPLATE_DB = "shop_template"
+_clone_ids = itertools.count()
+
+
+@pytest.fixture(scope="session")
+def template_db(pg_db) -> str:
+    """Migrated + seeded database that fresh_db clones (CREATE DATABASE ... TEMPLATE)."""
+    with _admin_conn() as admin:
+        admin.execute(f"DROP DATABASE IF EXISTS {TEMPLATE_DB} WITH (FORCE)")
+        admin.execute(f"CREATE DATABASE {TEMPLATE_DB}")
+    migrate(TEMPLATE_DB, verbose=False)
+    seed(TEMPLATE_DB, **SMALL)
+    yield TEMPLATE_DB
+    with _admin_conn() as admin:
+        admin.execute(f"DROP DATABASE IF EXISTS {TEMPLATE_DB} WITH (FORCE)")
+
+
+@pytest.fixture
+def fresh_db(template_db) -> str:
+    """A private copy of the template for one test: commits are allowed and vanish after."""
+    name = f"shop_t{os.getpid()}_{next(_clone_ids)}"
+    with _admin_conn() as admin:
+        admin.execute(f"CREATE DATABASE {name} TEMPLATE {template_db}")
+    yield name
+    with _admin_conn() as admin:
+        admin.execute(f"DROP DATABASE IF EXISTS {name} WITH (FORCE)")
+
+
+@pytest.fixture
+def core(fresh_db):
+    """Factory for DatabaseService on a fresh database:
+
+        svc = core("editor", "rahul")              # role name from policy.yaml
+        svc = core("viewer", settings={"max_rows": 10})
+    """
+    from backend.core import AuditLog, Database, DatabaseService, User, load_policy, load_settings
+
+    policy = load_policy()
+    databases = []
+
+    def make(role: str = "viewer", username: str = "tester", door: str = "test", settings: dict | None = None):
+        db = Database(load_settings(policy, db_name=fresh_db, pool_min=1, pool_max=3, **(settings or {})))
+        databases.append(db)
+        return DatabaseService(db, policy, AuditLog(db), User(username, policy.roles[role]), door)
+
+    make.db_name = fresh_db
+    yield make
+    for db in databases:
+        db.close()
+
+
+@pytest.fixture
+def owner(fresh_db) -> psycopg.Connection:
+    """Owner (superuser) connection to the fresh database, autocommit, for checks and setup."""
+    conn = psycopg.connect(owner_conninfo(fresh_db), autocommit=True)
+    yield conn
+    conn.close()
