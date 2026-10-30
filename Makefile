@@ -1,7 +1,7 @@
 PY := .venv/bin/python
 DC := docker compose
 
-.PHONY: help setup up down logs psql check test reset migrate seed db-reset db-status
+.PHONY: help setup up down logs psql check test reset migrate seed db-reset db-status grants
 
 help:            ## Show commands
 	@grep -E '^[a-z]+:.*##' Makefile | awk -F':.*## ' '{printf "  make %-8s %s\n", $$1, $$2}'
@@ -43,3 +43,6 @@ seed:            ## Load the shop data into Postgres (replaces existing data)
 db-reset:        ## DROP all schemas, re-run migrations and reload data
 	$(PY) scripts/migrate.py --reset
 	$(PY) scripts/seed_pg.py
+
+grants:          ## Regenerate db/migrations/R__grants.sql from policy/policy.yaml
+	$(PY) db/generate_grants.py

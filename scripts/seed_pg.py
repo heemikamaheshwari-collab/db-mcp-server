@@ -25,6 +25,9 @@ from check_db import owner_conninfo  # noqa: E402
 
 REGIONS = ("North", "South", "East", "West")
 
+# Regional managers and the regions they may see (row-level security, Phase 2).
+DEMO_SCOPES = [("arjun", "South")]
+
 # Copied in foreign-key order. Columns must exist in both SQLite (v1) and Postgres.
 TABLES = {
     "customers":   ["id", "name", "email", "phone", "city", "password_hash", "created_at"],
@@ -47,6 +50,8 @@ def seed(dbname: str | None = None, customers: int = 200, orders: int = 1000, se
     columns = dict(TABLES, customers=TABLES["customers"] + ["region"])
 
     with psycopg.connect(owner_conninfo(dbname)) as conn:   # one transaction: all or nothing
+        # Bulk load is not an audited change: skip triggers (audit) for this transaction only.
+        conn.execute("SET LOCAL session_replication_role = replica")
         conn.execute("TRUNCATE " + ", ".join(f"private.{t}" for t in TABLES) + " RESTART IDENTITY CASCADE")
         for table, rows in data.items():
             with conn.cursor().copy(f"COPY private.{table} ({', '.join(columns[table])}) FROM STDIN") as copy:
@@ -57,6 +62,9 @@ def seed(dbname: str | None = None, customers: int = 200, orders: int = 1000, se
                 f"SELECT setval(pg_get_serial_sequence('private.{table}', 'id'), "
                 f"(SELECT coalesce(max(id), 0) + 1 FROM private.{table}), false)"
             )
+        conn.execute("TRUNCATE security.user_scope")
+        with conn.cursor() as cur:
+            cur.executemany("INSERT INTO security.user_scope (username, region) VALUES (%s, %s)", DEMO_SCOPES)
         return {t: conn.execute(f"SELECT count(*) FROM private.{t}").fetchone()[0] for t in TABLES}
 
 

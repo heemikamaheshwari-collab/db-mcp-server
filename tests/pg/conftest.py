@@ -5,10 +5,13 @@ The real 'shop' database is never touched. Every test gets a connection whose ch
 are rolled back afterwards. All tests here are skipped if Postgres is not running.
 """
 
+import os
 import sys
+from contextlib import contextmanager
 from pathlib import Path
 
 import psycopg
+import psycopg.sql
 import pytest
 
 SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
@@ -55,3 +58,42 @@ def pg(pg_db) -> psycopg.Connection:
     yield conn
     conn.rollback()
     conn.close()
+
+
+def gateway_conninfo(dbname: str) -> str:
+    """svc_gateway: the login both doors use."""
+    return psycopg.conninfo.make_conninfo(
+        host=os.environ["DB_HOST"], port=os.environ["DB_PORT"], dbname=dbname,
+        user=os.environ["DB_GATEWAY_USER"], password=os.environ["DB_GATEWAY_PASSWORD"],
+    )
+
+
+@pytest.fixture
+def gateway(pg_db) -> psycopg.Connection:
+    """svc_gateway connection with no role set; rolled back afterwards."""
+    conn = psycopg.connect(gateway_conninfo(pg_db))
+    yield conn
+    conn.rollback()
+    conn.close()
+
+
+@pytest.fixture
+def as_role(pg_db):
+    """Open a transaction exactly like a door will: SET LOCAL ROLE + app.user + app.door.
+
+        with as_role("app_editor", "rahul") as conn: ...
+
+    Everything is rolled back when the block ends.
+    """
+    @contextmanager
+    def _as(db_role: str, user: str = "tester", door: str = "test"):
+        conn = psycopg.connect(gateway_conninfo(pg_db))
+        try:
+            conn.execute(psycopg.sql.SQL("SET LOCAL ROLE {}").format(psycopg.sql.Identifier(db_role)))
+            conn.execute("SELECT set_config('app.user', %s, true), set_config('app.door', %s, true)",
+                         (user, door))
+            yield conn
+        finally:
+            conn.rollback()
+            conn.close()
+    return _as

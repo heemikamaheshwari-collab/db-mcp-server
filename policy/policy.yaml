@@ -1,0 +1,57 @@
+# Security policy: the single source of truth for who may do what.
+#
+#   db/generate_grants.py turns this into db/migrations/R__grants.sql (database grants),
+#   and the application reads it for early, friendly permission errors (Phase 3).
+#   After editing: make grants && make migrate
+#
+# Column masking and row scoping are implemented in SQL (005_views.sql, 006_rls.sql);
+# tests check that the database behaves exactly as declared here.
+
+tables: [customers, products, orders, order_items]
+
+roles:
+  viewer:
+    db_role: app_viewer
+    group: db-viewers            # Keycloak group (Phase 4)
+    tables:
+      "*": [select]
+
+  editor:
+    db_role: app_editor
+    group: db-editors
+    tables:
+      "*": [select]
+      orders: [select, insert, update]
+      order_items: [select, insert, update]
+      products: [select, insert, update]
+
+  regional_manager:
+    db_role: app_regional
+    group: db-regional
+    row_scope: region            # sees only customers/orders/items in its regions (security.user_scope)
+    tables:
+      "*": [select]
+      orders: [select, update]
+
+  admin:
+    db_role: app_admin
+    group: db-admins
+    unmasked: true               # sees real email/phone
+    audit: true                  # may read the audit log
+    tables:
+      "*": [select, insert, update, delete]
+
+# Shown masked (e.g. r****@gmail.com) to every role without `unmasked: true`.
+masked_columns:
+  customers: [email, phone]
+
+# Never readable or writable by any role, through any door.
+protected_columns:
+  customers: [password_hash]
+
+# Safety limits enforced by the application (Phase 3).
+limits:
+  max_rows: 100
+  max_affected_rows: 10
+  statement_timeout_ms: 5000
+  confirm_token_ttl_sec: 300

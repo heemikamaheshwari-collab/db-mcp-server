@@ -16,12 +16,14 @@ Usage:  .venv/bin/python scripts/migrate.py            # apply pending migration
 
 import argparse
 import hashlib
+import os
 import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
 
 import psycopg
+import psycopg.sql
 
 from check_db import owner_conninfo
 
@@ -104,9 +106,18 @@ def migrate(dbname: str | None = None, directory: Path = MIGRATIONS_DIR, verbose
                 done.append(m.name)
                 if verbose:
                     print(f"  applied {m.name}")
+            _set_gateway_password(conn)
         finally:
             conn.execute("SELECT pg_advisory_unlock(%s)", (LOCK_ID,))
     return done
+
+
+def _set_gateway_password(conn: psycopg.Connection) -> None:
+    """Give svc_gateway its password from .env (kept out of the migration files)."""
+    password = os.environ.get("DB_GATEWAY_PASSWORD")
+    exists = conn.execute("SELECT 1 FROM pg_roles WHERE rolname = 'svc_gateway'").fetchone()
+    if password and exists:
+        conn.execute(psycopg.sql.SQL("ALTER ROLE svc_gateway WITH LOGIN PASSWORD {}").format(password))
 
 
 def reset(dbname: str | None = None) -> None:
