@@ -1,7 +1,7 @@
 PY := .venv/bin/python
 DC := docker compose
 
-.PHONY: help setup up down logs psql check test reset migrate seed db-reset db-status grants
+.PHONY: keycloak token oauth-check help setup up down logs psql check test reset migrate seed db-reset db-status grants
 
 help:            ## Show commands
 	@grep -E '^[a-z]+:.*##' Makefile | awk -F':.*## ' '{printf "  make %-8s %s\n", $$1, $$2}'
@@ -46,3 +46,13 @@ db-reset:        ## DROP all schemas, re-run migrations and reload data
 
 grants:          ## Regenerate db/migrations/R__grants.sql from policy/policy.yaml
 	$(PY) db/generate_grants.py
+
+keycloak:        ## Start Keycloak and finish configuring the shop realm (safe to re-run)
+	$(DC) up -d --wait keycloak
+	$(PY) scripts/keycloak_setup.py
+
+oauth-check:     ## Run the MCP-style OAuth login flow end to end (USER=rahul)
+	$(PY) scripts/oauth_check.py $(or $(USER_NAME),rahul)
+
+token:           ## Print an access token for a demo user, DEV ONLY (make token USER_NAME=rahul)
+	@$(PY) scripts/demo_token.py $(or $(USER_NAME),rahul)

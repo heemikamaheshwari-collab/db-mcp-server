@@ -1,5 +1,5 @@
 # Local development stack. Start with:  make up
-# Services are added phase by phase: keycloak (Phase 4), mcp (Phase 5), api (Phase 6), ui (Phase 7).
+# Services are added phase by phase: mcp (Phase 5), api (Phase 6), ui (Phase 7).
 name: dbplatform
 
 services:
@@ -20,5 +20,32 @@ services:
       timeout: 3s
       retries: 10
 
+  # Login server (OAuth/OIDC) for both doors. Admin console: http://localhost:8080/admin
+  # Dev mode with its own embedded store; the shop realm is imported on first start and
+  # finished by scripts/keycloak_setup.py (make keycloak).
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4.7
+    command: ["start-dev", "--import-realm"]
+    restart: unless-stopped
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD:?set KC_ADMIN_PASSWORD in .env}
+      KC_HOSTNAME: ${KEYCLOAK_URL:-http://localhost:8080}   # token issuer, as browsers and backends see it
+      KC_HEALTH_ENABLED: "true"
+      DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:?set DEMO_USER_PASSWORD in .env}   # used by the realm import
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./keycloak/realm-shop.json:/opt/keycloak/data/import/realm-shop.json:ro
+      - kcdata:/opt/keycloak/data
+    healthcheck:
+      # The image has no curl: ask the management port for readiness over bash's /dev/tcp.
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '\"UP\"' <&3"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
 volumes:
   pgdata:
+  kcdata:

@@ -1,0 +1,91 @@
+{
+  "realm": "shop",
+  "displayName": "Shop Database Platform",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": false,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "bruteForceProtected": true,
+  "failureFactor": 10,
+  "accessTokenLifespan": 1800,
+  "ssoSessionIdleTimeout": 28800,
+  "ssoSessionMaxLifespan": 36000,
+
+  "groups": [
+    { "name": "db-viewers" },
+    { "name": "db-editors" },
+    { "name": "db-regional" },
+    { "name": "db-admins" }
+  ],
+
+  "users": [
+    {
+      "username": "priya", "enabled": true, "emailVerified": true,
+      "email": "priya@shop.local", "firstName": "Priya", "lastName": "Viewer",
+      "credentials": [{ "type": "password", "value": "${DEMO_USER_PASSWORD}", "temporary": false }],
+      "groups": ["/db-viewers"]
+    },
+    {
+      "username": "rahul", "enabled": true, "emailVerified": true,
+      "email": "rahul@shop.local", "firstName": "Rahul", "lastName": "Editor",
+      "credentials": [{ "type": "password", "value": "${DEMO_USER_PASSWORD}", "temporary": false }],
+      "groups": ["/db-editors"]
+    },
+    {
+      "username": "arjun", "enabled": true, "emailVerified": true,
+      "email": "arjun@shop.local", "firstName": "Arjun", "lastName": "Regional",
+      "credentials": [{ "type": "password", "value": "${DEMO_USER_PASSWORD}", "temporary": false }],
+      "groups": ["/db-regional"]
+    },
+    {
+      "username": "meera", "enabled": true, "emailVerified": true,
+      "email": "meera@shop.local", "firstName": "Meera", "lastName": "Admin",
+      "credentials": [{ "type": "password", "value": "${DEMO_USER_PASSWORD}", "temporary": false }],
+      "groups": ["/db-admins"]
+    },
+    {
+      "username": "guest", "enabled": true, "emailVerified": true,
+      "email": "guest@shop.local", "firstName": "Guest", "lastName": "NoGroup",
+      "credentials": [{ "type": "password", "value": "${DEMO_USER_PASSWORD}", "temporary": false }],
+      "groups": []
+    }
+  ],
+
+  "clients": [
+    {
+      "clientId": "shop-ui",
+      "name": "Shop web UI (door 1)",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "redirectUris": ["http://localhost:5173/*"],
+      "webOrigins": ["http://localhost:5173"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:5173/*"
+      }
+    },
+    {
+      "clientId": "shop-mcp",
+      "name": "Claude / MCP clients (door 2, pre-registered fallback)",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["http://localhost*", "http://127.0.0.1*"],
+      "attributes": { "pkce.code.challenge.method": "S256" }
+    },
+    {
+      "clientId": "shop-dev-cli",
+      "name": "DEV ONLY: password login for tests and demo tokens",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true
+    }
+  ]
+}
