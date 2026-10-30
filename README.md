@@ -1,5 +1,10 @@
 # Secure Database MCP Server
 
+> **v2 in progress.** This project is being extended to PostgreSQL with RBAC enforced in the
+> database and two doors (web UI and MCP). See [PLAN.md](PLAN.md). Phase 0 is done:
+> `make up` starts Postgres 16 in Docker, `make check` tests the connection, `make help` lists commands.
+> Everything below describes the current SQLite version (v1, git tag `v1-sqlite`), which still works unchanged.
+
 An MCP (Model Context Protocol) server that lets AI assistants such as Claude query
 and update a relational database in natural language — safely. It adds
 role-based access control, column masking, validated read-only querying,
