@@ -1,27 +1,27 @@
 {
   "mcpServers": {
     "db-viewer": {
-      "command": "/Users/heemika/db-mcp-server/.venv/bin/python",
+      "command": "/Users/heemika/workspace/db-mcp-server/.venv/bin/python",
       "args": [
-        "/Users/heemika/db-mcp-server/server.py"
+        "/Users/heemika/workspace/db-mcp-server/server.py"
       ],
       "env": {
         "DB_ROLE": "viewer"
       }
     },
     "db-editor": {
-      "command": "/Users/heemika/db-mcp-server/.venv/bin/python",
+      "command": "/Users/heemika/workspace/db-mcp-server/.venv/bin/python",
       "args": [
-        "/Users/heemika/db-mcp-server/server.py"
+        "/Users/heemika/workspace/db-mcp-server/server.py"
       ],
       "env": {
         "DB_ROLE": "editor"
       }
     },
     "db-admin": {
-      "command": "/Users/heemika/db-mcp-server/.venv/bin/python",
+      "command": "/Users/heemika/workspace/db-mcp-server/.venv/bin/python",
       "args": [
-        "/Users/heemika/db-mcp-server/server.py"
+        "/Users/heemika/workspace/db-mcp-server/server.py"
       ],
       "env": {
         "DB_ROLE": "admin"

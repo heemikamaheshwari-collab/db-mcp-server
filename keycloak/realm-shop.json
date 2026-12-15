@@ -25,31 +25,36 @@
       "username": "priya", "enabled": true, "emailVerified": true,
       "email": "priya@shop.local", "firstName": "Priya", "lastName": "Viewer",
       "credentials": [{ "type": "password", "value": "${DEMO_USER_PASSWORD}", "temporary": false }],
-      "groups": ["/db-viewers"]
+      "groups": ["/db-viewers"],
+      "realmRoles": ["default-roles-shop"]
     },
     {
       "username": "rahul", "enabled": true, "emailVerified": true,
       "email": "rahul@shop.local", "firstName": "Rahul", "lastName": "Editor",
       "credentials": [{ "type": "password", "value": "${DEMO_USER_PASSWORD}", "temporary": false }],
-      "groups": ["/db-editors"]
+      "groups": ["/db-editors"],
+      "realmRoles": ["default-roles-shop"]
     },
     {
       "username": "arjun", "enabled": true, "emailVerified": true,
       "email": "arjun@shop.local", "firstName": "Arjun", "lastName": "Regional",
       "credentials": [{ "type": "password", "value": "${DEMO_USER_PASSWORD}", "temporary": false }],
-      "groups": ["/db-regional"]
+      "groups": ["/db-regional"],
+      "realmRoles": ["default-roles-shop"]
     },
     {
       "username": "meera", "enabled": true, "emailVerified": true,
       "email": "meera@shop.local", "firstName": "Meera", "lastName": "Admin",
       "credentials": [{ "type": "password", "value": "${DEMO_USER_PASSWORD}", "temporary": false }],
-      "groups": ["/db-admins"]
+      "groups": ["/db-admins"],
+      "realmRoles": ["default-roles-shop"]
     },
     {
       "username": "guest", "enabled": true, "emailVerified": true,
       "email": "guest@shop.local", "firstName": "Guest", "lastName": "NoGroup",
       "credentials": [{ "type": "password", "value": "${DEMO_USER_PASSWORD}", "temporary": false }],
-      "groups": []
+      "groups": [],
+      "realmRoles": ["default-roles-shop"]
     }
   ],
 

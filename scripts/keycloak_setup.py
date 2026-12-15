@@ -6,7 +6,9 @@
      It is a realm default, so clients Claude registers itself get it too.
   2. Dynamic client registration (how MCP clients such as Claude Code sign up): anonymous
      registration is allowed only with localhost redirect URIs.
-  3. The DEV ONLY password-login client (shop-dev-cli) is enabled only when
+  3. Every user has the realm's default roles (needed for the account page,
+     http://localhost:8080/realms/shop/account). Users from a realm import lack them.
+  4. The DEV ONLY password-login client (shop-dev-cli) is enabled only when
      ALLOW_DEV_PASSWORD_LOGIN=true. Real users always log in through the browser.
 
 Usage:  .venv/bin/python scripts/keycloak_setup.py      (or: make keycloak)
@@ -104,6 +106,14 @@ def configure_registration(kc: httpx.Client) -> None:
     kc.put(f"/components/{trusted['id']}", json=trusted).raise_for_status()
 
 
+def ensure_default_roles(kc: httpx.Client) -> None:
+    default = kc.get(f"/roles/default-roles-{REALM}").raise_for_status().json()
+    for user in kc.get("/users", params={"max": 1000}).raise_for_status().json():
+        current = kc.get(f"/users/{user['id']}/role-mappings/realm").raise_for_status().json()
+        if default["name"] not in {r["name"] for r in current}:
+            kc.post(f"/users/{user['id']}/role-mappings/realm", json=[default]).raise_for_status()
+
+
 def configure_dev_login(kc: httpx.Client) -> bool:
     enabled = os.environ.get("ALLOW_DEV_PASSWORD_LOGIN", "false").strip().lower() == "true"
     client = kc.get("/clients", params={"clientId": "shop-dev-cli"}).raise_for_status().json()[0]
@@ -119,6 +129,7 @@ def main() -> int:
         scope_id = ensure_scope(kc)
         attach_scope(kc, scope_id)
         configure_registration(kc)
+        ensure_default_roles(kc)
         dev_login = configure_dev_login(kc)
     except (httpx.HTTPError, KeyError, StopIteration, IndexError) as e:
         print(f"✗ Keycloak setup failed: {e!r}", file=sys.stderr)

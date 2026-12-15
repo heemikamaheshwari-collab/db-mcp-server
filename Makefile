@@ -1,7 +1,10 @@
 PY := .venv/bin/python
-DC := docker compose
+# Docker Desktop's CLI, even in terminals that did not load ~/.zprofile
+export PATH := $(HOME)/.docker/bin:$(PATH)
+DOCKER := $(shell command -v docker 2>/dev/null || echo $(HOME)/.docker/bin/docker)
+DC := $(DOCKER) compose
 
-.PHONY: doctor demo-reset start stop status ci ui ui-install ui-build api mcp keycloak token oauth-check help setup up down logs psql check test reset migrate seed db-reset db-status grants
+.PHONY: rbac-demo doctor demo-reset start stop status ci ui ui-install ui-build api mcp keycloak token oauth-check help setup up down logs psql check test reset migrate seed db-reset db-status grants
 
 help:            ## Show commands
 	@grep -E '^[a-z-]+:.*##' Makefile | awk -F':.*## ' '{printf "  make %-12s %s\n", $$1, $$2}'
@@ -87,7 +90,10 @@ status:          ## Show which of API, MCP server and web UI are running
 	@scripts/services.sh status
 
 demo-reset:      ## Clean demo state: rebuild Postgres data, empty audit log, reset v1 data
-	@PATH="$$HOME/.docker/bin:$$PATH" scripts/demo_reset.sh
+	@scripts/demo_reset.sh
 
 doctor:          ## Pre-demo health check of every component, with fixes
 	@$(PY) scripts/doctor.py
+
+rbac-demo:       ## Show RBAC inside PostgreSQL (no app code): each role tries reads, writes, masked and hidden data
+	@$(DC) exec -T postgres psql -U svc_gateway -d shop -f - < docs/rbac_demo.sql

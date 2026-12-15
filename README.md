@@ -64,6 +64,7 @@ then sign in again.
 | `make api` · `make mcp` · `make ui` | Run one of them in the foreground |
 | `make demo-reset` | Clean slate: rebuild data, empty audit log, reset v1 data |
 | `make doctor` | Health check of every component |
+| `make rbac-demo` | Show RBAC inside PostgreSQL alone (no app code): each role tries reads, writes, masked and hidden data |
 | `make ci` | Grants in sync with the policy, all tests, UI type-check and build |
 | `make up` / `down` | Start / stop Postgres and Keycloak (data kept) |
 | `make keycloak` | Re-apply Keycloak configuration (safe to repeat) |
